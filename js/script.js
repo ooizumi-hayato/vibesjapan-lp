@@ -139,14 +139,20 @@
   /* =========================================================
      バリデーション
      ========================================================= */
+  /* 入力の整え方と形の決まりは、受け取る側（GAS の invalidInput_）と同じにする。
+     ここで通った入力が、受け取る側で断られないようにするため。
+     半角カナ・全角の数字や英字は、送る前に直す */
+  function normText(v) { return String(v || '').normalize('NFKC').trim(); }
+  function normTel(v) { return normText(v).replace(/[\s\-ー－‐‑–—−()]/g, '').replace(/^\+810?/, '0'); }
+  function fits(v) { return v.length > 0 && v.length <= 60; }
   var VALIDATORS = {
-    name:       { test: function (v) { return v.trim().length > 0; }, msg: '氏名をご入力ください。' },
-    kana:       { test: function (v) { return v.trim().length > 0; }, msg: 'フリガナをご入力ください。' },
-    university: { test: function (v) { return v.trim().length > 0; }, msg: '大学・学校名をご入力ください。' },
-    faculty:    { test: function (v) { return v.trim().length > 0; }, msg: '学部をご入力ください。' },
-    department: { test: function (v) { return v.trim().length > 0; }, msg: '学科をご入力ください。' },
-    email:      { test: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }, msg: 'メールアドレスの形式が正しくありません。' },
-    tel:        { test: function (v) { return /^[0-9\-+()\s]{9,15}$/.test(v.trim()); }, msg: '電話番号を正しくご入力ください。' }
+    name:       { test: function (v) { return fits(v.trim()); }, msg: '氏名を60文字以内でご入力ください。' },
+    kana:       { test: function (v) { var k = normText(v); return fits(k) && /^[ァ-ヶーぁ-んヴ]+$/.test(k.replace(/[\s・]/g, '')); }, msg: 'フリガナは、カタカナかひらがなでご入力ください（漢字・英字は使えません）。' },
+    university: { test: function (v) { return fits(v.trim()); }, msg: '大学・学校名を60文字以内でご入力ください。' },
+    faculty:    { test: function (v) { return fits(v.trim()); }, msg: '学部を60文字以内でご入力ください。' },
+    department: { test: function (v) { return fits(v.trim()); }, msg: '学科を60文字以内でご入力ください。' },
+    email:      { test: function (v) { var m = normText(v); return fits(m) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m); }, msg: 'メールアドレスの形式が正しくありません。' },
+    tel:        { test: function (v) { return /^0\d{9,10}$/.test(normTel(v)); }, msg: '電話番号は、0から始まる10〜11桁でご入力ください。' }
   };
   function validateField(input) {
     var rule = VALIDATORS[input.name]; if (!rule) return true;
@@ -240,6 +246,7 @@
       else if (i.name && i.name !== 'agree') { d[i.name] = i.value.trim(); }
     });
     $all('select[name]', form).forEach(function (s) { d[s.name] = s.value; });
+    d.kana = normText(d.kana); d.email = normText(d.email); d.tel = normTel(d.tel);
     var r = getRef(); d.ref = r.ref; d.src = r.src;
     return d;
   }
@@ -313,10 +320,14 @@
       if (btn) { btn.disabled = true; btn.style.opacity = '.75'; } if (label) label.textContent = '送信中…';
       Promise.resolve(submitToBackend(collectData(form)))
         .then(function (resp) {
-          if (resp && resp.ok === false) { throw new Error(resp.error || 'error'); }
+          if (resp && resp.ok === false) { var ng = new Error(resp.error || 'error'); ng.fromServer = resp.error || ''; throw ng; }
           form.reset(); openThanks(resp); refreshSeat();
         })
-        .catch(function () { alert('送信に失敗しました。通信環境をご確認のうえ、再度お試しください。'); })
+        .catch(function (err) {
+          // 受け取る側が理由を返したときは、その理由を出す（通信の失敗と区別する）
+          if (err && err.fromServer) alert('送信できませんでした。' + String.fromCharCode(10) + err.fromServer);
+          else alert('送信に失敗しました。通信環境をご確認のうえ、再度お試しください。');
+        })
         .finally(function () { if (btn) { btn.disabled = false; btn.style.opacity = ''; } if (label) label.textContent = original; });
     });
   });
