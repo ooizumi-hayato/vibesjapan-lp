@@ -519,15 +519,15 @@ main{ counter-reset: sec; }
 /* 透過ロゴの下に白背景 */
 .photo--logo-white{ background:#fff !important; border-color:rgba(255,255,255,.2); }
 .photo--logo-white img{ padding:12%; }
-/* 冠スポンサー：ロゴ「バイブスジャパン」に寄せた、赤・太字・右上がり */
+/* 冠スポンサー：書体はセクション見出しと同じ。赤の太字 */
 .sponsor__title-label{ margin:8px 0 26px; text-align:center; line-height:1.1; }
-.sponsor__title-jp{ display:inline-block; font-family:"Dela Gothic One","Noto Sans JP",sans-serif; font-weight:400; font-size:clamp(34px,9.4vw,58px); color:#E50013; letter-spacing:.02em; transform:rotate(-5deg) skewX(-10deg); }
+.sponsor__title-jp{ display:inline-block; font-family:var(--ff-jp); font-weight:900; font-size:clamp(26px,6.6vw,44px); color:#E50013; line-height:1.28; letter-spacing:.01em; }
 .sponsor__title-en{ display:block; margin-top:12px; font-family:var(--ff-num); font-weight:700; font-size:13px; letter-spacing:.42em; padding-left:.42em; color:#fff; }
 .photo--logo-title{ max-width:640px; margin:0 auto 40px; aspect-ratio:5/2; border-radius:4px; border:3px solid #E50013 !important; box-shadow:10px 10px 0 #E50013; }
 .photo--logo-title img{ padding:7%; }
-/* ゴールド／シルバー／ブロンズの見出し（冠と同じ書体。色で区別） */
+/* ゴールド／シルバー／ブロンズの見出し（セクション見出しと同じ書体。色で区別） */
 .tier__label{ margin:48px 0 20px; text-align:center; line-height:1.2; }
-.tier__jp{ display:inline-block; font-family:"Dela Gothic One","Noto Sans JP",sans-serif; font-weight:400; font-size:clamp(22px,6vw,32px); letter-spacing:.02em; transform:rotate(-3deg) skewX(-10deg); }
+.tier__jp{ display:inline-block; font-family:var(--ff-jp); font-weight:900; font-size:clamp(21px,5.4vw,30px); line-height:1.28; letter-spacing:.01em; }
 .tier__en{ display:block; margin-top:8px; font-family:var(--ff-num); font-weight:700; font-size:11px; letter-spacing:.4em; padding-left:.4em; color:#fff; }
 .tier__label--gold .tier__jp{ color:#E6B93C; }
 .tier__label--silver .tier__jp{ color:#C9CED6; }
